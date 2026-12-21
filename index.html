@@ -604,6 +604,7 @@
     <div class="list">
       <button class="li" id="rowKey"><span class="ic i-gold">🔑</span><span class="tx"><b>مفتاح Gemini</b><span id="acKeyState">مش مضاف — شغال بالمحرك المحلي</span></span><span class="ar">›</span></button>
       <button class="li" id="rowProxy"><span class="ic i-teal">☁️</span><span class="tx"><b>سيرفر الردود الذكية</b><span id="acProxyState">مش مربوط — شغال بالمحرك المحلي</span></span><span class="ar">›</span></button>
+      <button class="li" id="rowPrivacy"><span class="ic i-teal">🛡️</span><span class="tx"><b>الخصوصية والبيانات</b><span>اقراها قبل أول استخدام</span></span><span class="ar">›</span></button>
       <button class="li" id="rowVoice"><span class="ic i-teal">🔊</span><span class="tx"><b>صوت الردود</b><span id="acVoiceState">مفعّل</span></span><span class="ar">›</span></button>
       <button class="li" id="rowRate"><span class="ic i-violet">⏱️</span><span class="tx"><b>سرعة الصوت</b><span id="acRateState">عادي</span></span><span class="ar">›</span></button>
     </div>
@@ -1040,6 +1041,7 @@ function go(name){
   qa(".tab").forEach(function(t){ t.classList.toggle("on", t.getAttribute("data-go")===tab); });
   try{ history.replaceState(null,"","#"+name); }catch(e){}
   window.scrollTo({top:0,behavior:"instant"});
+  if((name==="voice"||name==="writing"||name==="code"||name==="translate") && !lsGet("etk.privacyAck", false)) privacyGate();
   if(name==="progress") renderProgress();
   if(name==="account") renderAccount();
   if(name==="home") renderHome();
@@ -1648,6 +1650,26 @@ function openKeySheet(){
   };
   $("keyClear").onclick = function(){ DB.settings.key = ""; persist(); closeSheet(); renderAccount(); toast("اتمسح"); };
 }
+var PRIVACY_LINES = [
+  "النسخة المجانية من Gemini: جوجل ممكن تستخدم اللي بتكتبه أو تقوله، وردود المساعد، إنها تحسّن خدماتها، وممكن عناصر بشرية تراجعها.",
+  "عشان كده متكتبش بيانات حقيقية حساسة: بيانات عملاء أو أرقام أو عقود، بيانات مدرسة أو طلبة، أو تسجيلات صوتية شخصية.",
+  "اكتب أمثلة عامة، أو بدّل الأسماء والأرقام. لو محتاج تحط بيانات حقيقية، ده محتاج نسخة مدفوعة واتفاقية بيانات مع جوجل."
+];
+function privacyBody(){
+  return '<p class="sm muted" style="margin-bottom:10px">اقرا السطور دي مرة واحدة قبل ما تستخدم الأدوات الذكية.</p>'
+    + PRIVACY_LINES.map(function(t){ return '<div class="banner info" style="margin-bottom:8px"><span>ℹ️</span><div>' + esc(t) + '</div></div>'; }).join("");
+}
+function openPrivacySheet(){
+  openSheet("الخصوصية والبيانات", privacyBody()
+    + '<button class="btn primary block" id="pvOk" style="margin-top:12px">فهمت</button>');
+  $("pvOk").onclick = function(){ lsSet("etk.privacyAck", true); closeSheet(); renderAccount(); };
+}
+function privacyGate(){
+  if(lsGet("etk.privacyAck", false)) return;
+  openSheet("قبل ما تبدأ", privacyBody()
+    + '<button class="btn primary block" id="pvOk" style="margin-top:12px">فهمت، كمّل</button>');
+  $("pvOk").onclick = function(){ lsSet("etk.privacyAck", true); closeSheet(); };
+}
 function openProxySheet(){
   openSheet("سيرفر الردود الذكية", ''
     + '<p class="sm muted" style="margin-bottom:10px">لما السيرفر يبقى مربوط، كل الأدوات الذكية تشتغل من غير أي مفتاح على جهازك. العنوان بيطلع من Cloudflare بعد النشر.</p>'
@@ -1811,6 +1833,7 @@ function wire(){
   // account rows
   $("rowKey").onclick = openKeySheet;
   $("rowProxy").onclick = openProxySheet;
+  $("rowPrivacy").onclick = openPrivacySheet;
   $("btnEditProfile").onclick = openProfileSheet;
   $("rowVoice").onclick = function(){ DB.settings.voice = !DB.settings.voice; persist(); renderAccount(); toast(DB.settings.voice ? "الصوت مفعّل" : "الصوت مقفول"); };
   $("rowRate").onclick = function(){
