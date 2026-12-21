@@ -538,6 +538,7 @@
         rec.continuous = false;
         rec.maxAlternatives = 1;
         finalText = "";
+        var errFlag = false;
         rec.onstart = function(){
           listening = true; $("micBtn").classList.add("listening"); $("heard").textContent="";
           setHint("بسمعك… اتكلم إنجليزي");
@@ -551,6 +552,7 @@
           $("heard").textContent = (finalText + interim).trim();
         };
         rec.onerror = function(e){
+          errFlag = true;
           listening = false; $("micBtn").classList.remove("listening");
           if(e.error === "not-allowed" || e.error === "service-not-allowed"){
             setHint("محتاج تسمح للمتصفح بالميكروفون. من إعدادات المتصفح فعّل الميك، أو اكتب جملتك تحت.");
@@ -563,7 +565,8 @@
         rec.onend = function(){
           listening = false; $("micBtn").classList.remove("listening");
           var t = finalText.trim();
-          if(t){ handle(t); } else if(!$("hint").textContent.indexOf("مسعتش")) { setHint("مسعتش حاجة — اضغط تاني واتكلم."); }
+          if(t){ handle(t); }
+          else if(!errFlag){ setHint("مسعتش حاجة — اضغط تاني واتكلم، أو اكتب جملتك تحت."); }
         };
         rec.start();
       }catch(err){
