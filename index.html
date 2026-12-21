@@ -391,7 +391,7 @@
   function localReply(){ var t = LOCAL_REPLIES[localReplyIdx % LOCAL_REPLIES.length]; localReplyIdx++; return t.replace("{word}", today.w); }
 
   // ---------- Gemini ----------
-  var MODELS = ["gemini-2.5-flash","gemini-2.0-flash","gemini-1.5-flash"];
+  var MODELS = ["gemini-3.8-flash","gemini-3.5-flash-lite","gemini-2.5-flash"];
   function buildPrompt(heard){
     var hist = state.history.slice(-4).map(function(h){ return (h.who==="me"?"Learner: ":"You: ")+h.text; }).join("\n");
     return "You are \"Etkalem\" (اتكلم), a warm English speaking coach for an Egyptian Arabic speaker who works in real-estate sales and marketing. "+
