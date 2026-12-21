@@ -130,7 +130,8 @@
   .toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(var(--tab-h) + 22px + var(--safe-b));
     background:#14212F;border:1px solid var(--line2);color:var(--txt);padding:11px 18px;border-radius:14px;
     font-size:13.5px;font-weight:700;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:all .25s;z-index:90;max-width:88%}
-  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast{visibility:hidden}
+  .toast.show{opacity:1;transform:translate(-50%,0);visibility:visible}
 
   /* ---------- tab bar ---------- */
   .tabbar{position:fixed;bottom:0;left:0;right:0;z-index:60;display:flex;justify-content:center;
@@ -470,7 +471,7 @@
     <div class="card">
       <label class="field">
         <span class="lbl">النص</span>
-        <textarea class="textarea" id="wrInput" placeholder="اكتب إيميل، رسالة، أو أي جملة… (إنجليزي أو عربي)"></textarea>
+        <textarea class="textarea" dir="auto" id="wrInput" placeholder="اكتب إيميل، رسالة، أو أي جملة… (إنجليزي أو عربي)"></textarea>
       </label>
       <div class="row" style="justify-content:space-between;margin-top:6px">
         <span class="tiny dim" id="wrCount">0 حرف</span>
@@ -492,7 +493,7 @@
       <div style="flex:1"><h1 style="font-size:19px">ترجمة</h1><p class="tiny dim">عربي ⇄ إنجليزي بمعنى مش حرفيًا</p></div>
     </div>
     <div class="card">
-      <textarea class="textarea" id="trInput" placeholder="اكتب النص هنا… (عربي أو إنجليزي)"></textarea>
+      <textarea class="textarea" dir="auto" id="trInput" placeholder="اكتب النص هنا… (عربي أو إنجليزي)"></textarea>
       <div class="chips" style="margin-top:10px">
         <button class="chip on" data-tr="auto">تلقائي</button>
         <button class="chip" data-tr="en-ar">إنجليزي ← عربي</button>
@@ -510,7 +511,7 @@
       <div style="flex:1"><h1 style="font-size:19px">توليد صور</h1><p class="tiny dim">اوصف الصورة — هتطلع جاهزة للتحميل</p></div>
     </div>
     <div class="card">
-      <textarea class="textarea" id="imPrompt" placeholder="مثال: لوجو بسيط لمكتب عقاري اسمه حليم الديب، ألوان ذهبي وكحلي، خلفية فاتحة" style="min-height:88px"></textarea>
+      <textarea class="textarea" dir="auto" id="imPrompt" placeholder="مثال: لوجو بسيط لمكتب عقاري اسمه حليم الديب، ألوان ذهبي وكحلي، خلفية فاتحة" style="min-height:88px"></textarea>
       <div class="chips" style="margin-top:10px">
         <button class="chip on" data-im-style="photo">واقعي</button>
         <button class="chip" data-im-style="cartoon">كرتون</button>
@@ -578,7 +579,7 @@
       </div>
     </div>
     <div class="sec-hd"><h2>آخر ٧ أيام</h2><span class="tiny dim">بالنقاط</span></div>
-    <div class="card"><div class="bars-chart" id="pgChart"></div><div style="height:16px"></div></div>
+    <div class="card"><div class="bars-chart" id="pgChart"></div><div style="height:24px"></div></div>
     <div class="sec-hd"><h2>السلسلة</h2><span class="tiny dim">آخر ٤ أسابيع</span></div>
     <div class="card"><div class="cal" id="pgCal"></div></div>
     <div class="sec-hd"><h2>آخر الجلسات</h2></div>
@@ -710,7 +711,10 @@
     <div class="ob-title">اتكلم إنجليزي…<br>وأنا أصحح لك في نفس اللحظة</div>
     <p class="ob-sub">مش كورس ومش حفظ. تتكلم جملة، تاخد تصحيح واضح: إيه اللي غلط، إيه الصح، وليه. ومعاك خمس أدوات تانية للكتابة والترجمة والصور والبرمجة.</p>
     <div class="card tight" style="margin-top:16px">
-      <div class="row"><span class="ico i-gold" style="width:32px;height:32px;border-radius:10px;display:grid;place-items:center">⚡</span><span class="sm">أول تصحيح في أقل من ٦٠ ثانية</span></div>
+      <div class="row" style="gap:10px;padding:5px 0"><span style="font-size:17px">⚡</span><span class="sm">أول تصحيح في أقل من ٦٠ ثانية</span></div>
+      <div class="row" style="gap:10px;padding:5px 0"><span style="font-size:17px">🗣️</span><span class="sm">نطق بدرجة من ١٠٠ لكل جملة</span></div>
+      <div class="row" style="gap:10px;padding:5px 0"><span style="font-size:17px">🧰</span><span class="sm">كتابة وترجمة وصور وبرمجة في نفس التطبيق</span></div>
+      <div class="row" style="gap:10px;padding:5px 0"><span style="font-size:17px">🔥</span><span class="sm">سلسلة يومية تخليك مكمّل</span></div>
     </div>
     <div class="ob-foot"><button class="btn primary block" id="obNext1">يلا نبدأ</button></div>
   </div>
@@ -740,7 +744,7 @@
     <p class="ob-sub">اقرا الجملة دي، وبعدين قولها أو اكتبها — وشوف التصحيح فورًا.</p>
     <div class="card tight" style="margin-top:12px"><p class="ltr" id="obTarget" style="font-size:17px;font-weight:700">I go yesterday to the client and he dont like the price.</p></div>
     <div class="composer" style="margin-top:12px">
-      <input class="input" id="obInput" placeholder="اكتبها هنا…">
+      <input class="input" dir="auto" id="obInput" placeholder="اكتبها هنا…">
       <button class="btn primary" id="obSend"><svg><use href="#i-send"/></svg></button>
     </div>
     <div id="obResult" style="margin-top:12px"></div>
@@ -1103,7 +1107,7 @@ function voiceAdd(role, text, extra){
   var div = document.createElement("div");
   div.className = "msg " + role;
   div.innerHTML = '<span class="lbl">' + (role === "me" ? "إنت" : "اتكلم") + '</span>'
-    + '<span class="t">' + esc(text) + '</span>' + (extra || "");
+    + '<span class="t" dir="auto">' + esc(text) + '</span>' + (extra || "");
   chat.appendChild(div);
   chat.scrollIntoView({block:"end",behavior:"smooth"});
   return div;
@@ -1186,7 +1190,7 @@ function initVoice(){
   $("voiceWordChip").textContent = todayWord().w;
   if(!$("voiceChat").children.length){
     var w = todayWord();
-    voiceAdd("ai", "Hi! Let's talk about \"" + w.w + "\". " + w.sit, '<div class="tip" style="margin-top:8px">💡 ' + esc(w.task) + '</div>');
+    voiceAdd("ai", "Hi! Let's talk about \"" + w.w + "\".", '<div class="tip" style="margin-top:8px">🎯 ' + esc(w.sit) + '<br>⏱️ ' + esc(w.task) + '</div>');
   }
 }
 function setupVoiceInput(){
@@ -1400,7 +1404,7 @@ function runWriting(){
 function renderWriting(result, issues, summary){
   var h = '<div class="card" style="margin-top:12px">';
   h += '<div class="row"><b style="font-size:14px">النتيجة</b><div class="spacer"></div><button class="btn sm ghost" id="wrCopy">نسخ</button></div>';
-  h += '<p id="wrResult" style="margin-top:10px;font-size:15.5px;line-height:1.9;white-space:pre-wrap">' + esc(result) + '</p>';
+  h += '<p id="wrResult" dir="auto" style="margin-top:10px;font-size:15.5px;line-height:1.9;white-space:pre-wrap">' + esc(result) + '</p>';
   if(issues && issues.length){
     h += '<div class="divider"></div><b class="tiny dim">التعديلات</b>';
     issues.forEach(function(it){
@@ -1441,7 +1445,7 @@ function runTranslate(){
         var t = (j && j.responseData && j.responseData.translatedText) || "";
         if(!t) throw new Error("empty");
         $("btnTr").disabled = false;
-        $("trOut").innerHTML = renderTranslation(t, "ترجمة مجانية بديلة (MyMemory) — للجمل الطويلة والملاحظات استخدم مفتاح Gemini.", "");
+        $("trOut").innerHTML = renderTranslation(t, "ترجمة مجانية بديلة من MyMemory. للجمل الطويلة والملاحظات ضيف مفتاح Gemini من حسابي.", "");
         bindCopy("trCopy", t);
         touchDay("translate", 6, 0); addSession("translate", "ترجمة", txt);
       })
@@ -1459,7 +1463,7 @@ function renderTranslation(t, notes, alt){
   var h = '<div class="card" style="margin-top:12px">';
   h += '<div class="row"><b style="font-size:14px">الترجمة</b><div class="spacer"></div>'
     + '<button class="btn sm ghost" id="trSay">🔊</button><button class="btn sm ghost" id="trCopy">نسخ</button></div>';
-  h += '<p style="margin-top:10px;font-size:16px;line-height:1.9">' + esc(t) + '</p>';
+  h += '<p dir="auto" style="margin-top:10px;font-size:16px;line-height:1.9">' + esc(t) + '</p>';
   if(notes) h += '<div class="tip" style="margin-top:10px">💡 ' + esc(notes) + '</div>';
   if(alt) h += '<div class="sm muted" style="margin-top:8px">بديل: ' + esc(alt) + '</div>';
   h += '</div>';
@@ -1585,7 +1589,7 @@ function renderProgress(){
 
   // 28 day calendar
   var cells = [];
-  for(var j=27;j>=0;j--){
+  for(var j=0;j<=27;j++){
     var dd = new Date(Date.now()-j*86400000), kk = dayKey(dd);
     var on = !!(s.days[kk] && s.days[kk].xp > 0);
     cells.push('<div class="d ' + (on?"on":"") + (kk===dayKey()?" today":"") + '">' + dd.getDate() + '</div>');
@@ -1609,7 +1613,7 @@ function renderProgress(){
 /* ================= ACCOUNT ================= */
 function renderAccount(){
   var p = DB.profile, li = levelInfo(DB.stats.xp);
-  $("acAvatar").textContent = (p.name || "ا").trim().charAt(0);
+  $("acAvatar").textContent = (p.name || "ضيف").trim().charAt(0);
   $("acName").textContent = p.name || "ضيف";
   $("acMeta").textContent = "مستوى " + li.name + " · هدف: " + p.goal;
   $("acKeyState").textContent = DB.settings.key ? "مضاف — الردود الذكية شغالة" : "مش مضاف — شغال بالمحرك المحلي";
@@ -1716,6 +1720,7 @@ function setupOnboarding(){
       $("obDone").textContent = "ادخل التطبيق";
     };
     show(corr);
+    if(!window.__obAwarded){ window.__obAwarded = true; touchDay("voice", 10, 1); }
     $("obInput").value = "";
     if(aiReady()){
       var schema = { type:"OBJECT", properties:{ reply:{type:"STRING"}, correction:{ type:"OBJECT", properties:{ ok:{type:"BOOLEAN"}, wrong:{type:"STRING"}, right:{type:"STRING"}, why:{type:"STRING"} }, required:["ok"] } }, required:["correction"] };
@@ -1805,6 +1810,7 @@ function init(){
   setupOnboarding();
   var hash = (location.hash || "").replace("#","");
   if(hash && $("v-"+hash)){ go(hash); if(hash==="voice") initVoice(); if(hash==="pron") initPron(); }
+  if(location.search.indexOf("qa=1") > -1){ window.__qa = {pronRender:pronRender, pronPick:pronPick, go:go, DB:DB, todayWord:todayWord}; }
   if("serviceWorker" in navigator){
     try{ navigator.serviceWorker.register("sw.js").catch(function(){}); }catch(e){}
   }
