@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1B2C">
+<meta name="description" content="اتكلم — تدريب محادثة إنجليزي بالصوت مع تصحيح فوري. كلمة كل يوم وتحدي دقيقة.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>اتكلم — إنجليزي كل يوم</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230E1B2C'/%3E%3Ctext y='68' x='50' font-size='52' text-anchor='middle'%3E%F0%9F%8E%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --navy:#0E1B2C; --navy2:#12263D; --card:rgba(255,255,255,.055);
+    --line:rgba(255,255,255,.10); --gold:#E8B84B; --teal:#34D1BF;
+    --txt:#F3F6FA; --muted:#9FB0C4; --bad:#FF7A7A; --good:#4ADE80;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(120% 70% at 50% 0%, #16314F 0%, var(--navy) 55%, #08111D 100%);
+    color:var(--txt); min-height:100vh;
+    font-family:"Cairo","Segoe UI",Tahoma,"Noto Kufi Arabic",system-ui,sans-serif;
+    line-height:1.6; padding-bottom:calc(24px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:0 16px}
+  header{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 0 6px}
+  .brand{display:flex;align-items:baseline;gap:8px}
+  .brand b{font-size:26px;letter-spacing:-.5px}
+  .brand span{font-size:12px;color:var(--muted)}
+  .spacer{flex:1}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);
+    border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700}
+  .pill.hot{border-color:rgba(232,184,75,.45);color:var(--gold)}
+  .iconbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+    color:var(--txt);font-size:18px;display:grid;place-items:center;cursor:pointer}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px;
+    backdrop-filter:blur(8px)}
+  .eyebrow{font-size:13px;color:var(--gold);font-weight:700;letter-spacing:.2px}
+  .word{font-size:38px;font-weight:800;margin:2px 0 0;direction:ltr;text-align:right;letter-spacing:-.5px}
+  .phon{color:var(--teal);font-size:15px;direction:ltr;text-align:right;font-family:ui-monospace,Menlo,monospace}
+  .meaning{font-size:17px;margin-top:2px}
+  .ex{display:flex;gap:8px;align-items:flex-start;margin-top:10px;background:rgba(255,255,255,.04);
+    border-radius:12px;padding:10px 12px}
+  .ex p{margin:0;direction:ltr;text-align:left;font-size:15px;color:#DCE6F2}
+  .sit{margin-top:10px;font-size:14px;color:var(--muted)}
+  .sit b{color:var(--txt)}
+  .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt);border-radius:12px;
+    padding:9px 14px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer}
+  .btn:active{transform:scale(.98)}
+  .btn.gold{background:linear-gradient(180deg,#F0C566,#D9A33A);color:#20180A;border:none}
+  h2{font-size:15px;margin:0 0 4px;color:var(--muted);font-weight:700}
+  .micwrap{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0 2px}
+  .mic{width:96px;height:96px;border-radius:50%;border:none;cursor:pointer;font-size:38px;color:#20180A;
+    background:linear-gradient(180deg,#F3CD74,#D9A33A);box-shadow:0 10px 30px rgba(232,184,75,.25);
+    display:grid;place-items:center;transition:transform .15s}
+  .mic.listening{background:linear-gradient(180deg,#FF8F8F,#E24C4C);color:#fff;animation:pulse 1.1s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(226,76,76,.45)}70%{box-shadow:0 0 0 22px rgba(226,76,76,0)}100%{box-shadow:0 0 0 0 rgba(226,76,76,0)}}
+  .hint{font-size:13px;color:var(--muted);text-align:center;min-height:20px}
+  .heard{direction:ltr;text-align:left;font-size:18px;font-weight:700;margin-top:6px;min-height:0;word-wrap:break-word}
+  .heard:not(:empty){background:rgba(52,209,191,.10);border:1px solid rgba(52,209,191,.28);
+    border-radius:12px;padding:10px 12px}
+  .fix{margin-top:12px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .fix .l{display:flex;gap:8px;padding:10px 12px;font-size:15px;align-items:flex-start}
+  .fix .l .k{flex:0 0 46px;font-size:12px;font-weight:800;padding-top:3px}
+  .fix .l .v{direction:ltr;text-align:left;flex:1;word-wrap:break-word}
+  .fix .bad{background:rgba(255,122,122,.10)} .fix .bad .k{color:var(--bad)}
+  .fix .bad .v{color:#FFD1D1;text-decoration:line-through;text-decoration-color:rgba(255,122,122,.6)}
+  .fix .good{background:rgba(74,222,128,.10)} .fix .good .k{color:var(--good)}
+  .fix .good .v{color:#CFF7DC}
+  .fix .why{background:rgba(255,255,255,.04)} .fix .why .k{color:var(--gold)}
+  .fix .why .v{direction:rtl;text-align:right;font-size:14px;color:#E3EAF3}
+  .okcard{margin-top:12px;border-radius:14px;padding:12px;background:rgba(74,222,128,.10);
+    border:1px solid rgba(74,222,128,.25);font-size:14px}
+  .reply{margin-top:12px;display:flex;gap:10px;align-items:flex-start}
+  .reply .bub{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:14px 14px 14px 4px;
+    padding:10px 12px;direction:ltr;text-align:left;font-size:15px;flex:1}
+  .spk{width:36px;height:36px;flex:0 0 36px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(255,255,255,.06);color:var(--txt);font-size:16px;cursor:pointer}
+  .typebar{display:flex;gap:8px;margin-top:12px}
+  .typebar input{flex:1;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;
+    color:var(--txt);padding:12px;font-size:16px;font-family:inherit;direction:ltr;text-align:left}
+  .typebar input::placeholder{color:#7A8CA1}
+  .log .m{margin-top:10px;font-size:14px}
+  .log .m .who{font-size:12px;color:var(--muted);font-weight:700}
+  .log .m .t{direction:ltr;text-align:left}
+  .log .m.me .t{color:#DCE6F2}
+  .log .m.ai .t{color:#BFE9E3}
+  .foot{text-align:center;color:#5F7288;font-size:12px;margin-top:18px}
+  dialog{border:none;border-radius:18px;background:#12233A;color:var(--txt);padding:18px;max-width:440px;width:92%;
+    font-family:inherit;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  dialog::backdrop{background:rgba(4,9,16,.7);backdrop-filter:blur(3px)}
+  dialog h3{margin:0 0 6px;font-size:18px}
+  dialog p{font-size:13px;color:var(--muted);margin:6px 0}
+  dialog input{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;
+    color:var(--txt);padding:12px;font-size:15px;font-family:ui-monospace,monospace;direction:ltr;text-align:left}
+  dialog label{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:12px}
+  .badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .badge.on{color:var(--good);border-color:rgba(74,222,128,.4)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><b>اتكلم</b><span>إنجليزي كل يوم</span></div>
+    <div class="spacer"></div>
+    <div class="pill hot" id="streakPill" title="سلسلة الأيام">🔥 <span id="streakN">0</span></div>
+    <button class="iconbtn" id="settingsBtn" aria-label="الإعدادات">⚙️</button>
+  </header>
+
+  <section class="card">
+    <div class="eyebrow">كلمة النهاردة هي…</div>
+    <h1 class="word" id="wWord">improve</h1>
+    <div class="phon" id="wPhon">/ɪmˈpruːv/</div>
+    <div class="meaning" id="wAr">يحسّن، يطوّر</div>
+    <div class="ex">
+      <button class="spk" id="sayEx" aria-label="اسمع النطق">🔊</button>
+      <p id="wEx">I want to improve my English every day.</p>
+    </div>
+    <div class="sit">🎯 <b>موقف النهاردة:</b> <span id="wSit"></span></div>
+    <div class="sit">⏱️ <b>تحدي الدقيقة:</b> <span id="wTask"></span></div>
+  </section>
+
+  <section class="card">
+    <h2>اتكلم معايا</h2>
+    <div class="micwrap">
+      <button class="mic" id="micBtn" aria-label="اضغط واتكلم">🎙️</button>
+      <div class="hint" id="hint">اضغط الزرار واتكلم إنجليزي — هرد عليك وأصحح لك فورًا</div>
+      <div class="heard" id="heard"></div>
+    </div>
+    <div class="typebar">
+      <input id="typeInput" placeholder="أو اكتب جملتك هنا…" autocomplete="off" autocapitalize="sentences">
+      <button class="btn gold" id="sendBtn">ابعت</button>
+    </div>
+    <div id="out"></div>
+  </section>
+
+  <section class="card log" id="logCard" style="display:none">
+    <h2>المحادثة</h2>
+    <div id="log"></div>
+  </section>
+
+  <div class="foot">اتكلم · نسخة تجريبية · شغالة على تليفونك بدون تحميل</div>
+</div>
+
+<dialog id="dlg">
+  <h3>الإعدادات</h3>
+  <p>عشان الردود والتصحيح يبقوا أذكى، حط مفتاح Gemini بتاعك (مجاني). المفتاح بيتحفظ على الجهاز ده بس ومش بيتبعت لأي حد.</p>
+  <input id="keyInput" type="password" placeholder="AIza..." autocomplete="off" spellcheck="false">
+  <p id="keyState"></p>
+  <label><input type="checkbox" id="voiceToggle" checked> اتكلم الرد بصوت</label>
+  <div class="row">
+    <button class="btn gold" id="saveKey">احفظ</button>
+    <button class="btn" id="clearKey">امسح المفتاح</button>
+    <button class="btn" id="closeDlg">قفل</button>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- بيانات الكلمات ----------
+  var WORDS = [
+    {w:"improve", ipa:"/ɪmˈpruːv/", ar:"يحسّن، يطوّر", ex:"I want to improve my English every day.",
+     sit:"مديرك سألك: إيه أكتر حاجة عايز تحسّنها في شغلك؟", task:"رد في جملة واحدة فيها improve."},
+    {w:"schedule", ipa:"/ˈskedʒuːl/", ar:"جدول / يحدد ميعاد", ex:"Can we schedule the meeting for Sunday?",
+     sit:"عميل عايز يتقابل بكرة الصبح.", task:"اطلب منه ميعاد في جملة واحدة."},
+    {w:"follow up", ipa:"/ˈfɑːloʊ ʌp/", ar:"يتابع", ex:"I will follow up with the client tomorrow.",
+     sit:"وعدت عميل إنك ترد عليه بعد يومين.", task:"قول له إنك هتتابع معاه."},
+    {w:"budget", ipa:"/ˈbʌdʒɪt/", ar:"ميزانية", ex:"The budget for this project is limited.",
+     sit:"العميل بيسأل ليه السعر زاد.", task:"اشرح في جملة إن الميزانية محدودة."},
+    {w:"negotiate", ipa:"/nɪˈɡoʊʃieɪt/", ar:"يتفاوض", ex:"We can negotiate the price if you buy two units.",
+     sit:"عميل طلب خصم.", task:"قول له إن فيه تفاوض لو خد وحدتين."},
+    {w:"deadline", ipa:"/ˈdedlaɪn/", ar:"آخر ميعاد للتسليم", ex:"The deadline is next Thursday.",
+     sit:"زميلك بيسأل التسليم إمتى.", task:"قول له آخر ميعاد."},
+    {w:"confident", ipa:"/ˈkɑːnfɪdənt/", ar:"واثق", ex:"I am confident we will close this deal.",
+     sit:"قابلت عميل جديد.", task:"قول جملة تبيّن فيها ثقتك."},
+    {w:"recommend", ipa:"/ˌrekəˈmend/", ar:"يرشّح، ينصح بـ", ex:"I recommend this unit because it faces the garden.",
+     sit:"عميل محتار بين وحدتين.", task:"رشّح له وحدة واذكر السبب."},
+    {w:"available", ipa:"/əˈveɪləbl/", ar:"متاح", ex:"The apartment is available from next month.",
+     sit:"عميل بيسأل الوحدة فاضية ولا لأ.", task:"رد بجملة فيها available."},
+    {w:"appointment", ipa:"/əˈpɔɪntmənt/", ar:"ميعاد (رسمي)", ex:"I have an appointment with the client at five.",
+     sit:"سكرتيرة بتسألك ميعادك النهاردة.", task:"قول ميعادك."},
+    {w:"discount", ipa:"/ˈdɪskaʊnt/", ar:"خصم", ex:"We can offer a five percent discount.",
+     sit:"عميل بيقول السعر غالي.", task:"اعرض خصم صغير."},
+    {w:"invoice", ipa:"/ˈɪnvɔɪs/", ar:"فاتورة", ex:"I will send you the invoice today.",
+     sit:"محاسب بيطلب مستند.", task:"قول له إنك هتبعت الفاتورة."},
+    {w:"contract", ipa:"/ˈkɑːntrækt/", ar:"عقد", ex:"Please read the contract before you sign it.",
+     sit:"عميل مستعجل على التوقيع.", task:"اطلب منه يقرأ العقد الأول."},
+    {w:"invest", ipa:"/ɪnˈvest/", ar:"يستثمر", ex:"It is a good time to invest in this area.",
+     sit:"صاحبك بيسألك رأيك في منطقة جديدة.", task:"قول رأيك في جملة."},
+    {w:"opportunity", ipa:"/ˌɑːpərˈtuːnəti/", ar:"فرصة", ex:"This is a great opportunity for your family.",
+     sit:"بتعرض على عميل وحدة بسعر كويس.", task:"قدّمها كفرصة."},
+    {w:"complain", ipa:"/kəmˈpleɪn/", ar:"يشتكي", ex:"The client complained about the delay.",
+     sit:"عميل زعلان من التأخير.", task:"اعتذر وطمنه في جملة."},
+    {w:"apologize", ipa:"/əˈpɑːlədʒaɪz/", ar:"يعتذر", ex:"I apologize for the mistake, I will fix it now.",
+     sit:"غلطت في ميعاد مع عميل.", task:"اعتذر بجملة واحدة."},
+    {w:"explain", ipa:"/ɪkˈspleɪn/", ar:"يشرح", ex:"Let me explain the payment plan.",
+     sit:"عميل مش فاهم طريقة الدفع.", task:"اشرح له بجملة."},
+    {w:"decide", ipa:"/dɪˈsaɪd/", ar:"يقرر", ex:"We decided to move the meeting to Monday.",
+     sit:"الفريق محتار في ميعاد الاجتماع.", task:"قول إنك قررت حاجة."},
+    {w:"experience", ipa:"/ɪkˈspɪriəns/", ar:"خبرة", ex:"I have ten years of experience in sales.",
+     sit:"مقابلة شغل وبيتسألك عن خبرتك.", task:"قول خبرتك في جملة."},
+    {w:"interview", ipa:"/ˈɪntərvjuː/", ar:"مقابلة", ex:"My interview is on Tuesday morning.",
+     sit:"صاحبك بيسأل عن المقابلة.", task:"رد بجملة فيها interview."},
+    {w:"deliver", ipa:"/dɪˈlɪvər/", ar:"يسلّم", ex:"We will deliver the unit keys on Thursday.",
+     sit:"عميل بيسأل هتستلم إمتى.", task:"قول ميعاد التسليم."},
+    {w:"expensive", ipa:"/ɪkˈspensɪv/", ar:"غالي", ex:"It is a little expensive, but the location is perfect.",
+     sit:"صاحبك بيقول الوحدة غالية.", task:"رد وبيّن الميزة."},
+    {w:"afford", ipa:"/əˈfɔːrd/", ar:"يقدر على تكلفة حاجة", ex:"I cannot afford a new car this year.",
+     sit:"بتناقش مصاريف الشهر.", task:"قول حاجة مش قادر عليها."},
+    {w:"agree", ipa:"/əˈɡriː/", ar:"يوافق", ex:"I agree with your plan.",
+     sit:"زميلك عرض خطة.", task:"وافقه أو اعترض في جملة."},
+    {w:"suggest", ipa:"/səˈdʒest/", ar:"يقترح", ex:"I suggest we start with the small units.",
+     sit:"الفريق بيسأل نبدأ بإيه.", task:"اقترح حاجة."},
+    {w:"achieve", ipa:"/əˈtʃiːv/", ar:"يحقق", ex:"We achieved our target this month.",
+     sit:"مديرك بيسأل عن الشهر اللي فات.", task:"قول إنك حققت التارجت."},
+    {w:"prepare", ipa:"/prɪˈper/", ar:"يجهّز", ex:"I am preparing the offer for the client.",
+     sit:"مديرك بيسأل بتعمل إيه دلوقتي.", task:"قول بتجهز إيه."},
+    {w:"respond", ipa:"/rɪˈspɑːnd/", ar:"يرد", ex:"I will respond to your email today.",
+     sit:"عميل بيقولك مردتش عليه.", task:"طمنه إنك هترد النهاردة."},
+    {w:"meeting", ipa:"/ˈmiːtɪŋ/", ar:"اجتماع", ex:"The meeting starts at ten.",
+     sit:"حد بيسألك الاجتماع إمتى.", task:"قول الميعاد."},
+    {w:"salary", ipa:"/ˈsæləri/", ar:"راتب", ex:"We discussed the salary in the interview.",
+     sit:"مقابلة وبيتكلموا عن الراتب.", task:"اطلب رقم في جملة."},
+    {w:"target", ipa:"/ˈtɑːrɡɪt/", ar:"هدف/تارجت", ex:"Our target this month is twenty units.",
+     sit:"مدير بيسأل عن التارجت.", task:"قول التارجت."},
+    {w:"confident", ipa:"/ˈkɑːnfɪdənt/", ar:"واثق", ex:"She is confident about the presentation.",
+     sit:"زميلك متوتر قبل عرض.", task:"شجعه في جملة."},
+    {w:"opportunity", ipa:"/ˌɑːpərˈtuːnəti/", ar:"فرصة", ex:"Do not miss this opportunity.",
+     sit:"عرض لفترة محدودة.", task:"حذّر حد إنه ميفوتش الفرصة."},
+    {w:"arrange", ipa:"/əˈreɪndʒ/", ar:"يرتّب، ينسّق", ex:"I will arrange a visit for you on Friday.",
+     sit:"عميل عايز يشوف الوحدة.", task:"رتّب له زيارة."},
+    {w:"confirm", ipa:"/kənˈfɜːrm/", ar:"يأكد", ex:"Please confirm the booking by tomorrow.",
+     sit:"عميل قال هيفكر.", task:"اطلب منه تأكيد."},
+    {w:"complain", ipa:"/kəmˈpleɪn/", ar:"يشتكي", ex:"He complained that the flat was not clean.",
+     sit:"ساكن بيشتكي من النضافة.", task:"رد عليه بجملة."},
+    {w:"improve", ipa:"/ɪmˈpruːv/", ar:"يحسّن", ex:"We improved the offer to close the deal.",
+     sit:"عدّلت العرض عشان تقفل البيعة.", task:"اشرح التعديل."},
+    {w:"available", ipa:"/əˈveɪləbl/", ar:"متاح", ex:"Are you available for a call at six?",
+     sit:"محتاج تكلم زميل بسرعة.", task:"اسأله لو متاح."}
+  ];
+
+  // ---------- أدوات ----------
+  var $ = function(id){ return document.getElementById(id); };
+  function pad(n){ return n<10 ? "0"+n : ""+n; }
+  function dayKey(d){ d = d || new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+  function dayIndex(){ return Math.floor(Date.now()/86400000) % WORDS.length; }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"})[c]; }); }
+  function cap(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
+
+  // ---------- الحالة ----------
+  var LS = {
+    get:function(k,d){ try{ var v=localStorage.getItem(k); return v===null?d:JSON.parse(v); }catch(e){ return d; } },
+    set:function(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  };
+  var state = {
+    streak: LS.get("etkalem.streak", {count:0, last:""}),
+    key: LS.get("etkalem.key", ""),
+    voice: LS.get("etkalem.voice", true),
+    history: []
+  };
+
+  // ---------- كلمة النهاردة ----------
+  var today = WORDS[dayIndex()];
+  $("wWord").textContent = today.w;
+  $("wPhon").textContent = today.ipa;
+  $("wAr").textContent = today.ar;
+  $("wEx").textContent = today.ex;
+  $("wSit").textContent = today.sit;
+  $("wTask").textContent = today.task;
+
+  // ---------- الستريك ----------
+  function renderStreak(){
+    var s = state.streak;
+    if(s.last){
+      var last = new Date(s.last+"T00:00:00");
+      var diff = Math.round((new Date(dayKey()+"T00:00:00") - last)/86400000);
+      if(diff > 1){ s.count = 0; LS.set("etkalem.streak", s); }
+    }
+    $("streakN").textContent = s.count;
+    $("streakPill").className = "pill" + (s.count>0 ? " hot":"");
+  }
+  function touchStreak(){
+    var s = state.streak, todayK = dayKey();
+    if(s.last === todayK) return;
+    var yest = dayKey(new Date(Date.now()-86400000));
+    s.count = (s.last === yest) ? (s.count+1) : 1;
+    s.last = todayK;
+    LS.set("etkalem.streak", s);
+    renderStreak();
+  }
+  renderStreak();
+
+  // ---------- الصوت ----------
+  var synth = window.speechSynthesis || null;
+  var enVoice = null;
+  function pickVoice(){
+    if(!synth) return;
+    var vs = synth.getVoices() || [];
+    for(var i=0;i<vs.length;i++){ if(/^en(-|_)?(US|GB)?/i.test(vs[i].lang||"")){ enVoice = vs[i]; break; } }
+  }
+  if(synth){ pickVoice(); synth.onvoiceschanged = pickVoice; }
+  function speak(text){
+    if(!synth || !state.voice || !text) return;
+    try{
+      synth.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US"; u.rate = 0.92; u.pitch = 1;
+      if(enVoice) u.voice = enVoice;
+      synth.speak(u);
+    }catch(e){}
+  }
+  $("sayEx").onclick = function(){ speak(today.ex); };
+
+  // ---------- محرك التصحيح المحلي (يشتغل من غير إنترنت) ----------
+  var RULES = [
+    {re:/\bI am agree\b/gi, to:"I agree", why:"agree فعل مش صفة، فمش بنحط am قبله."},
+    {re:/\bI am agree with\b/gi, to:"I agree with", why:"بنقول I agree with… بدون am."},
+    {re:/\b(he|she|it) don't\b/gi, to:function(m,p){return p+" doesn't";}, why:"مع he/she/it بنستخدم doesn't مش don't."},
+    {re:/\b(he|she|it) (go|do|make|take|say|want|need|like|work|live|play|study)\b/gi,
+     to:function(m,p,v){ return p+" "+v+"s"; }, why:"مع he/she/it الفعل بياخد s في المضارع البسيط."},
+    {re:/\bdidn't (went|saw|took|had|came|said|made|got|ate|drank)\b/gi,
+     to:function(m,v){ var b={went:"go",saw:"see",took:"take",had:"have",came:"come",said:"say",made:"make",got:"get",ate:"eat",drank:"drink"}; return "didn't "+b[v.toLowerCase()]; },
+     why:"بعد didn't الفعل بيرجع للمصدر (didn't go مش didn't went)."},
+    {re:/\bmore (better|easier|cheaper|bigger|faster|older)\b/gi,
+     to:function(m,w){ return w; }, why:"الكلمة دي أصلاً comparative، فمش محتاجة more."},
+    {re:/\bpeoples\b/gi, to:"people", why:"people جمع أصلاً، ومفيش منها peoples."},
+    {re:/\b(informations|advices|furnitures|equipments)\b/gi,
+     to:function(m,w){ return w.replace(/s$/,""); }, why:"الكلمات دي غير معدودة، مفيش جمع بـ s."},
+    {re:/\bI have (\d+|twenty|thirty|forty|fifty) years\b/gi, to:function(m,n){ return "I am "+n+" years old"; },
+     why:"العمر بنقوله بـ I am … years old."},
+    {re:/\bdiscuss about\b/gi, to:"discuss", why:"discuss مش بياخد about: discuss the price."},
+    {re:/\bexplain me\b/gi, to:"explain to me", why:"بنقول explain to me."},
+    {re:/\b(How|What|Where|When|Why) I can\b/gi, to:function(m,w){ return w+" can I"; }, why:"في السؤال بنقدّم can على الفاعل: How can I…?"},
+    {re:/\bI very (like|want|need)\b/gi, to:function(m,v){ return "I really "+v; }, why:"بنقول really مش very قبل الفعل."},
+    {re:/\bgo to home\b/gi, to:"go home", why:"home مش بتاخد to: go home."},
+    {re:/\bI am living here since\b/gi, to:"I have lived here since", why:"مع since بنستخدم المضارع التام: I have lived."},
+    {re:/\bin the same time\b/gi, to:"at the same time", why:"التعبير الصح at the same time."},
+    {re:/\bresponsible about\b/gi, to:"responsible for", why:"responsible for مش about."},
+    {re:/\bdepend of\b/gi, to:"depend on", why:"depend on."},
+    {re:/\bmarried with\b/gi, to:"married to", why:"married to."},
+    {re:/\b(we|they|you) was\b/gi, to:function(m,p){ return p+" were"; }, why:"مع we/they/you بنقول were."},
+    {re:/\b(I) is\b/gi, to:"I am", why:"مع I بنقول am."},
+    {re:/\bpeople is\b/gi, to:"people are", why:"people جمع فبياخد are."},
+    {re:/\bhow much (years|people|units|times)\b/gi, to:function(m,w){ return "how many "+w; }, why:"اللي بيتعد بنستخدم معاه how many."},
+    {re:/\bfor to\b/gi, to:"to", why:"بنقول to + فعل، بدون for."},
+    {re:/\byesterday\b([^.]*)\bI (go|come|see|take|make|do|eat|meet|speak)\b/gi,
+     to:function(m,mid,v){ var p={go:"went",come:"came",see:"saw",take:"took",make:"made",do:"did",eat:"ate",meet:"met",speak:"spoke"}; return "yesterday"+mid+"I "+p[v.toLowerCase()]; },
+     why:"مع yesterday بنستخدم الماضي: I went مش I go."}
+  ];
+
+  function localCorrect(text){
+    var out = text.trim().replace(/\s+/g," ");
+    var fixes = [];
+    for(var i=0;i<RULES.length;i++){
+      var r = RULES[i];
+      if(r.re.test(out)){
+        var before = out;
+        out = out.replace(r.re, r.to);
+        if(out !== before){
+          fixes.push({wrong:before, right:out, why:r.why});
+          if(fixes.length>=2) break;
+        }
+      }
+      r.re.lastIndex = 0;
+    }
+    out = cap(out.replace(/\b(um+|uh+|er+|ah+)\b/gi,"").replace(/\s+/g," ").trim());
+    if(out && !/[.?!]$/.test(out)) out += ".";
+    return {corrected:out, fixes:fixes};
+  }
+
+  var LOCAL_REPLIES = [
+    "Good! Now tell me: how would you use \u201c{word}\u201d at work?",
+    "Nice try! Can you say that again with more details?",
+    "Well done. What happened next?",
+    "Interesting. And how did the client react?",
+    "Good. One more sentence, please — try to use \u201c{word}\u201d again."
+  ];
+  var localReplyIdx = 0;
+  function localReply(){ var t = LOCAL_REPLIES[localReplyIdx % LOCAL_REPLIES.length]; localReplyIdx++; return t.replace("{word}", today.w); }
+
+  // ---------- Gemini ----------
+  var MODELS = ["gemini-2.5-flash","gemini-2.0-flash","gemini-1.5-flash"];
+  function buildPrompt(heard){
+    var hist = state.history.slice(-4).map(function(h){ return (h.who==="me"?"Learner: ":"You: ")+h.text; }).join("\n");
+    return "You are \"Etkalem\" (اتكلم), a warm English speaking coach for an Egyptian Arabic speaker who works in real-estate sales and marketing. "+
+      "Today's target word/phrase is: \"" + today.w + "\" (" + today.ar + "). Situation: " + today.sit + " Challenge: " + today.task + "\n\n"+
+      (hist ? "Recent conversation:\n"+hist+"\n\n" : "")+
+      "The learner just said: \"" + heard + "\"\n\n"+
+      "Do three things:\n"+
+      "1) Reply in English, 1-2 short sentences, natural and encouraging, keep the conversation going and try to use the target word.\n"+
+      "2) Correct the learner's sentence. If it has a grammar, vocabulary or word-choice mistake, give the corrected sentence in English and explain in EGYPTIAN ARABIC (short, one sentence, why it is wrong and what the rule is). If the sentence is already correct, set ok=true.\n"+
+      "3) Give one tiny pronunciation or usage tip in Egyptian Arabic about the target word.\n"+
+      "Return JSON only.";
+  }
+  var SCHEMA = {
+    type:"OBJECT",
+    properties:{
+      reply:{type:"STRING"},
+      correction:{type:"OBJECT", properties:{
+        ok:{type:"BOOLEAN"},
+        wrong:{type:"STRING"},
+        right:{type:"STRING"},
+        why:{type:"STRING"}
+      }, required:["ok"]},
+      tip:{type:"STRING"}
+    },
+    required:["reply","correction"]
+  };
+  function askGemini(heard){
+    if(!state.key) return Promise.resolve(null);
+    var body = {
+      contents:[{role:"user", parts:[{text: buildPrompt(heard)}]}],
+      generationConfig:{ temperature:0.8, maxOutputTokens:400, responseMimeType:"application/json", responseSchema:SCHEMA }
+    };
+    var i = 0;
+    function attempt(){
+      if(i >= MODELS.length) return Promise.resolve(null);
+      var m = MODELS[i++];
+      var url = "https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent?key="+encodeURIComponent(state.key);
+      var ctl = ("AbortController" in window) ? new AbortController() : null;
+      var timer = setTimeout(function(){ if(ctl) ctl.abort(); }, 20000);
+      return fetch(url,{method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body), signal: ctl?ctl.signal:undefined})
+        .then(function(r){ clearTimeout(timer); if(!r.ok){ throw new Error("HTTP "+r.status); } return r.json(); })
+        .then(function(j){
+          var txt = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts
+            && j.candidates[0].content.parts[0] && j.candidates[0].content.parts[0].text;
+          if(!txt) throw new Error("empty");
+          var clean = txt.replace(/^```json\s*/i,"").replace(/```$/,"").trim();
+          return JSON.parse(clean);
+        })
+        .catch(function(){ return attempt(); });
+    }
+    return attempt();
+  }
+
+  // ---------- العرض ----------
+  var busy = false;
+  function setHint(t){ $("hint").textContent = t; }
+
+  function render(heard, res){
+    var out = $("out");
+    var html = "";
+    var corr = res.correction || {};
+    if(corr.ok || (!corr.wrong && res.fixes.length===0)){
+      html += '<div class="okcard">✅ <b>جملتك سليمة.</b> ' + esc(corr.why || "كمّل كده، جرّب جملة أطول المرة الجاية.") + '</div>';
+    } else {
+      var wrong = corr.wrong || heard;
+      var right = corr.right || (res.fixes[0] && res.fixes[0].right) || "";
+      var why = corr.why || (res.fixes[0] && res.fixes[0].why) || "";
+      html += '<div class="fix">';
+      html += '<div class="l bad"><span class="k">قلت</span><span class="v">'+esc(wrong)+'</span></div>';
+      if(right) html += '<div class="l good"><span class="k">الصح</span><span class="v">'+esc(right)+'</span></div>';
+      if(why) html += '<div class="l why"><span class="k">ليه</span><span class="v">'+esc(why)+'</span></div>';
+      html += '</div>';
+    }
+    if(res.tip) html += '<div class="sit" style="margin-top:10px">💡 '+esc(res.tip)+'</div>';
+    html += '<div class="reply"><button class="spk" id="sayReply" aria-label="اسمع الرد">🔊</button>'
+         +  '<div class="bub">'+esc(res.reply)+'</div></div>';
+    out.innerHTML = html;
+    var sb = $("sayReply"); if(sb) sb.onclick = function(){ speak(res.reply); };
+    speak(res.reply);
+
+    addLog("me", heard);
+    addLog("ai", res.reply);
+    touchStreak();
+  }
+
+  function addLog(who, text){
+    var card = $("logCard"); card.style.display = "block";
+    var d = document.createElement("div");
+    d.className = "m " + who;
+    d.innerHTML = '<div class="who">'+(who==="me"?"إنت":"اتكلم")+'</div><div class="t">'+esc(text)+'</div>';
+    $("log").appendChild(d);
+    state.history.push({who:who, text:text});
+  }
+
+  function handle(heard){
+    heard = (heard||"").trim();
+    if(!heard || busy) return;
+    busy = true;
+    $("heard").textContent = heard;
+    setHint("بفكر…");
+    var local = localCorrect(heard);
+    askGemini(heard).then(function(g){
+      var res;
+      if(g && g.reply){
+        res = {reply:g.reply, correction:g.correction||{ok:true}, tip:g.tip||"", fixes:local.fixes, engine:"gemini"};
+      } else {
+        var corr = local.fixes.length
+          ? {ok:false, wrong:local.fixes[0].wrong, right:local.corrected, why:local.fixes[0].why}
+          : {ok:true, why:"مفيش أخطاء واضحة في الجملة دي."};
+        res = {reply: localReply(), correction:corr, tip:"", fixes:local.fixes, engine:"local"};
+      }
+      render(heard, res);
+      setHint(res.engine==="gemini" ? "تمام — كمّل الكلام" : "رد محلي (ضيف مفتاح Gemini في الإعدادات لردود أذكى)");
+      busy = false;
+    });
+  }
+
+  // ---------- إدخال ----------
+  $("sendBtn").onclick = function(){
+    var v = $("typeInput").value; $("typeInput").value = "";
+    handle(v);
+  };
+  $("typeInput").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("sendBtn").click(); } });
+
+  // ---------- المايك ----------
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  var rec = null, listening = false, finalText = "";
+
+  if(!SR){
+    $("micBtn").style.opacity = "0.45";
+    setHint("المتصفح ده مش بيدعم التعرف على الصوت. استخدم Chrome على الموبايل، أو اكتب جملتك تحت 👇");
+    $("micBtn").onclick = function(){ setHint("الصوت مش مدعوم هنا — اكتب جملتك في الخانة تحت 👇"); };
+  } else {
+    $("micBtn").onclick = function(){
+      if(listening){ try{ rec.stop(); }catch(e){} return; }
+      try{
+        rec = new SR();
+        rec.lang = "en-US";
+        rec.interimResults = true;
+        rec.continuous = false;
+        rec.maxAlternatives = 1;
+        finalText = "";
+        rec.onstart = function(){
+          listening = true; $("micBtn").classList.add("listening"); $("heard").textContent="";
+          setHint("بسمعك… اتكلم إنجليزي");
+        };
+        rec.onresult = function(e){
+          var interim = "";
+          for(var i=e.resultIndex;i<e.results.length;i++){
+            var t = e.results[i][0].transcript;
+            if(e.results[i].isFinal) finalText += t; else interim += t;
+          }
+          $("heard").textContent = (finalText + interim).trim();
+        };
+        rec.onerror = function(e){
+          listening = false; $("micBtn").classList.remove("listening");
+          if(e.error === "not-allowed" || e.error === "service-not-allowed"){
+            setHint("محتاج تسمح للمتصفح بالميكروفون. من إعدادات المتصفح فعّل الميك، أو اكتب جملتك تحت.");
+          } else if(e.error === "no-speech"){
+            setHint("مسعتش حاجة — جرّب تاني واتكلم أقرب للميك.");
+          } else {
+            setHint("حصلت مشكلة في الصوت (" + e.error + "). جرّب تاني أو اكتب جملتك.");
+          }
+        };
+        rec.onend = function(){
+          listening = false; $("micBtn").classList.remove("listening");
+          var t = finalText.trim();
+          if(t){ handle(t); } else if(!$("hint").textContent.indexOf("مسعتش")) { setHint("مسعتش حاجة — اضغط تاني واتكلم."); }
+        };
+        rec.start();
+      }catch(err){
+        listening = false; $("micBtn").classList.remove("listening");
+        setHint("مش قادر أشغّل الميك هنا. اكتب جملتك في الخانة تحت.");
+      }
+    };
+  }
+
+  // ---------- الإعدادات ----------
+  var dlg = $("dlg");
+  function refreshKeyState(){
+    $("keyState").innerHTML = state.key
+      ? '<span class="badge on">المفتاح محفوظ ✓</span> الردود شغالة بـ Gemini'
+      : '<span class="badge">من غير مفتاح</span> شغال بمحرك تصحيح محلي بسيط';
+  }
+  $("settingsBtn").onclick = function(){ refreshKeyState(); $("keyInput").value = state.key ? "••••••••" : ""; if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open",""); };
+  $("closeDlg").onclick = function(){ if(dlg.close) dlg.close(); else dlg.removeAttribute("open"); };
+  $("saveKey").onclick = function(){
+    var v = $("keyInput").value.trim();
+    if(v && v.indexOf("•") === -1){ state.key = v; LS.set("etkalem.key", v); }
+    state.voice = $("voiceToggle").checked; LS.set("etkalem.voice", state.voice);
+    refreshKeyState(); setHint("تم الحفظ ✓");
+    if(dlg.close) dlg.close();
+  };
+  $("clearKey").onclick = function(){ state.key = ""; LS.set("etkalem.key",""); $("keyInput").value=""; refreshKeyState(); };
+  $("voiceToggle").checked = state.voice;
+
+  // أول مرة: نبّهه إنه يقدر يضيف مفتاح
+  if(!state.key){
+    setHint("جاهز. اضغط الزرار واتكلم — وكمان تقدر تحط مفتاح Gemini من ⚙️ عشان ردود أذكى.");
+  }
+})();
+</script>
+</body>
+</html>
