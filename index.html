@@ -603,6 +603,7 @@
     <div class="sec-hd"><h2>الإعدادات</h2></div>
     <div class="list">
       <button class="li" id="rowKey"><span class="ic i-gold">🔑</span><span class="tx"><b>مفتاح Gemini</b><span id="acKeyState">مش مضاف — شغال بالمحرك المحلي</span></span><span class="ar">›</span></button>
+      <button class="li" id="rowProxy"><span class="ic i-teal">☁️</span><span class="tx"><b>سيرفر الردود الذكية</b><span id="acProxyState">مش مربوط — شغال بالمحرك المحلي</span></span><span class="ar">›</span></button>
       <button class="li" id="rowVoice"><span class="ic i-teal">🔊</span><span class="tx"><b>صوت الردود</b><span id="acVoiceState">مفعّل</span></span><span class="ar">›</span></button>
       <button class="li" id="rowRate"><span class="ic i-violet">⏱️</span><span class="tx"><b>سرعة الصوت</b><span id="acRateState">عادي</span></span><span class="ar">›</span></button>
     </div>
@@ -792,9 +793,10 @@ var DB = {
   profile: lsGet("etk.profile", {name:"", goal:"شغل", level:"متوسط", createdAt:0, onboarded:false}),
   stats: lsGet("etk.stats", {streak:0, lastDay:"", xp:0, totals:{sentences:0, sessions:0, words:0}, days:{}}),
   sessions: lsGet("etk.sessions", []),
-  settings: lsGet("etk.settings", {voice:true, rate:1, key:""}),
+  settings: lsGet("etk.settings", {voice:true, rate:1, key:"", proxy:""}),
   gallery: lsGet("etk.gallery", [])
 };
+if(typeof DB.settings.proxy !== "string") DB.settings.proxy = "";
 function persist(){
   lsSet("etk.profile", DB.profile); lsSet("etk.stats", DB.stats);
   lsSet("etk.sessions", DB.sessions); lsSet("etk.settings", DB.settings);
@@ -983,20 +985,28 @@ var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 
 /* ================= gemini ================= */
 var MODELS = ["gemini-3-flash-preview","gemini-flash-lite-latest","gemini-flash-latest","gemini-2.5-flash"];
-function aiReady(){ return !!DB.settings.key; }
+function proxyUrl(){ return (DB.settings.proxy || "").replace(/\/+$/,""); }
+function aiReady(){ return !!(proxyUrl() || DB.settings.key); }
 function aiText(prompt, opts){
   opts = opts || {};
-  if(!DB.settings.key) return Promise.reject(new Error("nokey"));
+  if(!aiReady()) return Promise.reject(new Error("nokey"));
   var gen = { temperature: opts.temp==null?0.75:opts.temp, maxOutputTokens: opts.maxTokens||1200, thinkingConfig:{thinkingBudget:0} };
   if(opts.schema){ gen.responseMimeType = "application/json"; gen.responseSchema = opts.schema; }
   var body = { contents:[{role:"user", parts:[{text:prompt}]}], generationConfig: gen };
+  var px = proxyUrl(), jobs = [];
+  if(px){ for(var a=0;a<MODELS.length;a++) jobs.push({mode:"proxy", model:MODELS[a]}); }
+  if(DB.settings.key){ for(var b=0;b<MODELS.length;b++) jobs.push({mode:"direct", model:MODELS[b]}); }
+  function urlFor(job){
+    if(job.mode === "proxy") return px + "/v1beta/models/" + job.model + ":generateContent";
+    return "https://generativelanguage.googleapis.com/v1beta/models/" + job.model + ":generateContent?key=" + encodeURIComponent(DB.settings.key);
+  }
   var lastErr = "unknown", i = 0;
   function attempt(){
-    if(i >= MODELS.length) return Promise.reject(new Error(lastErr));
-    var m = MODELS[i++];
+    if(i >= jobs.length) return Promise.reject(new Error(lastErr));
+    var job = jobs[i++];
     var ctl = ("AbortController" in window) ? new AbortController() : null;
     var timer = setTimeout(function(){ if(ctl) ctl.abort(); }, 22000);
-    return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent?key="+encodeURIComponent(DB.settings.key), {
+    return fetch(urlFor(job), {
       method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body), signal: ctl?ctl.signal:undefined
     }).then(function(r){
       clearTimeout(timer);
@@ -1617,7 +1627,8 @@ function renderAccount(){
   $("acAvatar").textContent = (p.name || "ضيف").trim().charAt(0);
   $("acName").textContent = p.name || "ضيف";
   $("acMeta").textContent = "مستوى " + li.name + " · هدف: " + p.goal;
-  $("acKeyState").textContent = DB.settings.key ? "مضاف — الردود الذكية شغالة" : "مش مضاف — شغال بالمحرك المحلي";
+  $("acProxyState").textContent = proxyUrl() ? "مربوط — كل الأدوات شغالة" : "مش مربوط — شغال بالمحرك المحلي";
+  $("acKeyState").textContent = DB.settings.key ? "مضاف — الردود الذكية شغالة" : (proxyUrl() ? "مش محتاج مفتاح — السيرفر شغال" : "مش مضاف — شغال بالمحرك المحلي");
   $("acVoiceState").textContent = DB.settings.voice ? "مفعّل" : "مقفول";
   $("acRateState").textContent = DB.settings.rate >= 1.15 ? "سريع" : (DB.settings.rate <= 0.85 ? "بطيء" : "عادي");
 }
@@ -1636,6 +1647,30 @@ function openKeySheet(){
     else { closeSheet(); }
   };
   $("keyClear").onclick = function(){ DB.settings.key = ""; persist(); closeSheet(); renderAccount(); toast("اتمسح"); };
+}
+function openProxySheet(){
+  openSheet("سيرفر الردود الذكية", ''
+    + '<p class="sm muted" style="margin-bottom:10px">لما السيرفر يبقى مربوط، كل الأدوات الذكية تشتغل من غير أي مفتاح على جهازك. العنوان بيطلع من Cloudflare بعد النشر.</p>'
+    + '<input class="input ltr" id="pxField" placeholder="https://etkalem-ai.xxxx.workers.dev" value="' + esc(proxyUrl()) + '">'
+    + '<div class="row" style="margin-top:12px"><button class="btn primary" id="pxSave" style="flex:1">احفظ واختبر</button>'
+    + '<button class="btn ghost" id="pxClear">امسح</button></div>'
+    + '<div id="pxState" class="banner info" style="margin-top:12px"><span>ℹ️</span><div>لسه مش متجرب.</div></div>');
+  function say(txt){ $("pxState").innerHTML = '<span>ℹ️</span><div>' + esc(txt) + '</div>'; }
+  $("pxSave").onclick = function(){
+    var v = $("pxField").value.trim().replace(/\/+$/,"");
+    if(v && !/^https:\/\//i.test(v)){ say("العنوان لازم يبدأ بـ https://"); return; }
+    DB.settings.proxy = v; persist(); renderAccount();
+    if(!v){ say("اتمسح. التطبيق رجع للمحرك المحلي."); return; }
+    say("بنجرب الاتصال...");
+    var done = false;
+    var t = setTimeout(function(){ if(!done){ done = true; say("مفيش رد في ٨ ثواني. اتأكد إن السيرفر منشور."); } }, 8000);
+    fetch(v + "/health").then(function(r){ return r.json(); }).then(function(j){
+      if(done) return; done = true; clearTimeout(t);
+      if(j && j.ok){ say("متصل ✓ السيرفر شغال" + (j.key ? " والمفتاح متسجل عليه." : " بس المفتاح لسه مش متسجل عليه.")); }
+      else { say("السيرفر رد بس مش بالشكل المتوقع."); }
+    }).catch(function(){ if(done) return; done = true; clearTimeout(t); say("مفيش رد من السيرفر. اتأكد من العنوان."); });
+  };
+  $("pxClear").onclick = function(){ DB.settings.proxy = ""; persist(); renderAccount(); closeSheet(); toast("السيرفر اتمسح"); };
 }
 function openProfileSheet(){
   var p = DB.profile;
@@ -1775,6 +1810,7 @@ function wire(){
 
   // account rows
   $("rowKey").onclick = openKeySheet;
+  $("rowProxy").onclick = openProxySheet;
   $("btnEditProfile").onclick = openProfileSheet;
   $("rowVoice").onclick = function(){ DB.settings.voice = !DB.settings.voice; persist(); renderAccount(); toast(DB.settings.voice ? "الصوت مفعّل" : "الصوت مقفول"); };
   $("rowRate").onclick = function(){
