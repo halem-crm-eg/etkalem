@@ -317,6 +317,11 @@
 
   // ---------- محرك التصحيح المحلي (يشتغل من غير إنترنت) ----------
   var RULES = [
+    {re:/\b(I|you|we|they) dont\b/gi, to:function(m,p){return p+" don't";}, why:"النفي الصح: don't (مع اختصار الفاصلة)."},
+    {re:/\b(he|she|it) dont\b/gi, to:function(m,p){return p+" doesn't";}, why:"مع he/she/it بنقول doesn't."},
+    {re:/\b(I|you|we|they) didnt\b/gi, to:function(m,p){return p+" didn't";}, why:"النفي في الماضي: didn't."},
+    {re:/\b(I|you|we|they) cant\b/gi, to:function(m,p){return p+" can't";}, why:"الاختصار الصح: can't."},
+    {re:/\bIam\b/gi, to:"I am", why:"اكتب I am مفصولة."},
     {re:/\bI am agree\b/gi, to:"I agree", why:"agree فعل مش صفة، فمش بنحط am قبله."},
     {re:/\bI am agree with\b/gi, to:"I agree with", why:"بنقول I agree with… بدون am."},
     {re:/\b(he|she|it) don't\b/gi, to:function(m,p){return p+" doesn't";}, why:"مع he/she/it بنستخدم doesn't مش don't."},
@@ -347,6 +352,9 @@
     {re:/\bpeople is\b/gi, to:"people are", why:"people جمع فبياخد are."},
     {re:/\bhow much (years|people|units|times)\b/gi, to:function(m,w){ return "how many "+w; }, why:"اللي بيتعد بنستخدم معاه how many."},
     {re:/\bfor to\b/gi, to:"to", why:"بنقول to + فعل، بدون for."},
+    {re:/\bI (go|come|see|take|make|do|eat|meet|speak)\b([^.]*\b(?:yesterday|last night|last week|last month)\b)/gi,
+     to:function(m,v,rest){ var p={go:"went",come:"came",see:"saw",take:"took",make:"made",do:"did",eat:"ate",meet:"met",speak:"spoke"}; return "I "+p[v.toLowerCase()]+rest; },
+     why:"مع yesterday / last week بنستخدم الماضي: I went مش I go."},
     {re:/\byesterday\b([^.]*)\bI (go|come|see|take|make|do|eat|meet|speak)\b/gi,
      to:function(m,mid,v){ var p={go:"went",come:"came",see:"saw",take:"took",make:"made",do:"did",eat:"ate",meet:"met",speak:"spoke"}; return "yesterday"+mid+"I "+p[v.toLowerCase()]; },
      why:"مع yesterday بنستخدم الماضي: I went مش I go."}
