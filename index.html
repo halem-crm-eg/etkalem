@@ -1173,7 +1173,7 @@ function voiceProcess(text){
     voiceTurns++;
     touchDay("voice", 10, 1);
     if(voiceTurns === 1) addSession("voice", "محادثة صوتية", text);
-    $("voiceStatus").textContent = res.engine === "gemini" ? "تمام — كمّل الكلام" : "رد محلي — ضيف مفتاح Gemini من الحساب لردود أذكى";
+    $("voiceStatus").textContent = res.engine === "gemini" ? "تمام — كمّل الكلام" : (proxyUrl() ? "السيرفر مش راد دلوقتي — شغال بالمحرك المحلي" : "رد محلي — ضيف مفتاح Gemini من الحساب لردود أذكى");
     voiceBusy = false;
   };
   if(!aiReady()){
