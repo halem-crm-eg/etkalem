@@ -391,7 +391,7 @@
   function localReply(){ var t = LOCAL_REPLIES[localReplyIdx % LOCAL_REPLIES.length]; localReplyIdx++; return t.replace("{word}", today.w); }
 
   // ---------- Gemini ----------
-  var MODELS = ["gemini-3.8-flash","gemini-3.5-flash-lite","gemini-2.5-flash"];
+  var MODELS = ["gemini-3-flash-preview","gemini-flash-lite-latest","gemini-flash-latest","gemini-2.5-flash"];
   var geminiErr = "";
   function buildPrompt(heard){
     var hist = state.history.slice(-4).map(function(h){ return (h.who==="me"?"Learner: ":"You: ")+h.text; }).join("\n");
@@ -423,7 +423,7 @@
     if(!state.key) return Promise.resolve(null);
     var body = {
       contents:[{role:"user", parts:[{text: buildPrompt(heard)}]}],
-      generationConfig:{ temperature:0.8, maxOutputTokens:400, responseMimeType:"application/json", responseSchema:SCHEMA }
+      generationConfig:{ temperature:0.8, maxOutputTokens:1200, responseMimeType:"application/json", responseSchema:SCHEMA, thinkingConfig:{thinkingBudget:0} }
     };
     var i = 0;
     function attempt(){
@@ -435,8 +435,8 @@
       return fetch(url,{method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body), signal: ctl?ctl.signal:undefined})
         .then(function(r){ clearTimeout(timer); if(!r.ok){ throw new Error("HTTP "+r.status); } return r.json(); })
         .then(function(j){
-          var txt = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts
-            && j.candidates[0].content.parts[0] && j.candidates[0].content.parts[0].text;
+          var parts = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts;
+          var txt = parts ? parts.map(function(p){ return p.text || ""; }).join("") : "";
           if(!txt) throw new Error("empty");
           var clean = txt.replace(/^```json\s*/i,"").replace(/```$/,"").trim();
           return JSON.parse(clean);
