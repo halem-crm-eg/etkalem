@@ -1811,7 +1811,6 @@ function init(){
   setupOnboarding();
   var hash = (location.hash || "").replace("#","");
   if(hash && $("v-"+hash)){ go(hash); if(hash==="voice") initVoice(); if(hash==="pron") initPron(); }
-  if(location.search.indexOf("qa=1") > -1){ window.__qa = {pronRender:pronRender, pronPick:pronPick, go:go, DB:DB, todayWord:todayWord}; }
   if("serviceWorker" in navigator){
     try{ navigator.serviceWorker.register("sw.js").catch(function(){}); }catch(e){}
   }
