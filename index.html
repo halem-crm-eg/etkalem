@@ -1302,7 +1302,7 @@ function pronRender(heard){
   var color = r.score >= 85 ? "var(--good)" : (r.score >= 60 ? "var(--warn)" : "var(--bad)");
   var msg = r.score >= 85 ? "نطق ممتاز 👏" : (r.score >= 60 ? "قريب — كرر الكلمات الناقصة" : "محتاج تكرار — اسمع الجملة تاني واقراها ببطء");
   var words = r.rows.map(function(x){
-    return '<span class="chip ' + (x.ok ? 'on' : '') + '" style="' + (x.ok ? '' : 'border-color:rgba(255,122,122,.45);color:#FFB4B4') + '">' + esc(x.w) + (x.ok ? ' ✓' : ' ✗') + '</span>';
+    return '<span class="chip ' + (x.ok ? 'on' : '') + '" style="' + (x.ok ? '' : 'border-color:rgba(255,122,122,.45);color:#FFB4B4') + '"><span dir="ltr">' + esc(x.w) + (x.ok ? ' ✓' : ' ✗') + '</span></span>';
   }).join(" ");
   var html = '<div class="card" style="margin-top:12px">'
     + '<div class="row"><div class="ring" style="--p:' + r.score + ';width:64px;height:64px;flex:0 0 64px"><b style="font-size:16px">' + r.score + '</b></div>'
@@ -1385,7 +1385,7 @@ function runWriting(){
   if(!aiReady()){
     wrBusy(false);
     var body = wrMode === "fix" ? local.corrected : txt;
-    out.innerHTML = renderWriting(body, [], "شغال بالمحرك المحلي — ضيف مفتاح Gemini من حسابي عشان تحسين الأسلوب والتبسيط.");
+    out.innerHTML = renderWriting(body, [], "شغال بالمحرك المحلي. ضيف مفتاح Gemini من حسابي عشان تحسين الأسلوب والتبسيط.");
     bindCopy("wrCopy", body);
     touchDay("writing", 8, 1); addSession("writing", "كتابة — " + label, txt);
     return;
@@ -1576,7 +1576,7 @@ function renderProgress(){
   // last 7 days chart
   var labels = ["أحد","اثن","ثلا","أرب","خمي","جمع","سبت"];
   var maxXp = 1, days = [];
-  for(var i=6;i>=0;i--){
+  for(var i=0;i<=6;i++){
     var d = new Date(Date.now()-i*86400000), k = dayKey(d);
     var xp = (s.days[k] && s.days[k].xp) || 0;
     days.push({k:k, xp:xp, lbl:labels[d.getDay()]});
