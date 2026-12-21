@@ -392,6 +392,7 @@
 
   // ---------- Gemini ----------
   var MODELS = ["gemini-3.8-flash","gemini-3.5-flash-lite","gemini-2.5-flash"];
+  var geminiErr = "";
   function buildPrompt(heard){
     var hist = state.history.slice(-4).map(function(h){ return (h.who==="me"?"Learner: ":"You: ")+h.text; }).join("\n");
     return "You are \"Etkalem\" (اتكلم), a warm English speaking coach for an Egyptian Arabic speaker who works in real-estate sales and marketing. "+
@@ -440,7 +441,7 @@
           var clean = txt.replace(/^```json\s*/i,"").replace(/```$/,"").trim();
           return JSON.parse(clean);
         })
-        .catch(function(){ return attempt(); });
+        .catch(function(err){ geminiErr = (err && err.message) ? err.message : "network"; return attempt(); });
     }
     return attempt();
   }
@@ -499,12 +500,15 @@
         res = {reply:g.reply, correction:g.correction||{ok:true}, tip:g.tip||"", fixes:local.fixes, engine:"gemini"};
       } else {
         var corr = local.fixes.length
-          ? {ok:false, wrong:local.fixes[0].wrong, right:local.corrected, why:local.fixes[0].why}
+          ? {ok:false, wrong:local.fixes[0].wrong, right:local.corrected,
+             why: local.fixes.map(function(f){return f.why;}).join(" • ")}
           : {ok:true, why:"مفيش أخطاء واضحة في الجملة دي."};
         res = {reply: localReply(), correction:corr, tip:"", fixes:local.fixes, engine:"local"};
       }
       render(heard, res);
-      setHint(res.engine==="gemini" ? "تمام — كمّل الكلام" : "رد محلي (ضيف مفتاح Gemini في الإعدادات لردود أذكى)");
+      if(res.engine==="gemini"){ setHint("تمام — كمّل الكلام"); }
+      else if(state.key){ setHint("Gemini مش راضي يرد (" + geminiErr + ") — رديت من المحرك المحلي. راجع المفتاح في الإعدادات."); }
+      else { setHint("رد محلي (ضيف مفتاح Gemini في الإعدادات لردود أذكى)"); }
       busy = false;
     });
   }
