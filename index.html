@@ -604,7 +604,7 @@
     <div class="list">
       <button class="li" id="rowKey"><span class="ic i-gold">🔑</span><span class="tx"><b>مفتاح Gemini</b><span id="acKeyState">مش مضاف — شغال بالمحرك المحلي</span></span><span class="ar">›</span></button>
       <button class="li" id="rowProxy"><span class="ic i-teal">☁️</span><span class="tx"><b>سيرفر الردود الذكية</b><span id="acProxyState">مش مربوط — شغال بالمحرك المحلي</span></span><span class="ar">›</span></button>
-      <button class="li" id="rowPrivacy"><span class="ic i-teal">🛡️</span><span class="tx"><b>الخصوصية والبيانات</b><span>اقراها قبل أول استخدام</span></span><span class="ar">›</span></button>
+      <button class="li" id="rowPrivacy"><span class="ic i-teal">🛡️</span><span class="tx"><b>الخصوصية والبيانات</b><span id="acPrivacyState">اقراها قبل أول استخدام</span></span><span class="ar">›</span></button>
       <button class="li" id="rowVoice"><span class="ic i-teal">🔊</span><span class="tx"><b>صوت الردود</b><span id="acVoiceState">مفعّل</span></span><span class="ar">›</span></button>
       <button class="li" id="rowRate"><span class="ic i-violet">⏱️</span><span class="tx"><b>سرعة الصوت</b><span id="acRateState">عادي</span></span><span class="ar">›</span></button>
     </div>
@@ -1629,6 +1629,7 @@ function renderAccount(){
   $("acAvatar").textContent = (p.name || "ضيف").trim().charAt(0);
   $("acName").textContent = p.name || "ضيف";
   $("acMeta").textContent = "مستوى " + li.name + " · هدف: " + p.goal;
+  $("acPrivacyState").textContent = lsGet("etk.privacyAck", false) ? "مقروءة ✓" : "اقراها قبل أول استخدام";
   $("acProxyState").textContent = proxyUrl() ? "مربوط — كل الأدوات شغالة" : "مش مربوط — شغال بالمحرك المحلي";
   $("acKeyState").textContent = DB.settings.key ? "مضاف — الردود الذكية شغالة" : (proxyUrl() ? "مش محتاج مفتاح — السيرفر شغال" : "مش مضاف — شغال بالمحرك المحلي");
   $("acVoiceState").textContent = DB.settings.voice ? "مفعّل" : "مقفول";
